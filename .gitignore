@@ -1,0 +1,43 @@
+# Secrets & local configs
+.env
+*.env
+.env.*
+*secret*
+*token*
+!results/eval/token_ledger.jsonl
+*api_key*
+kaggle.json
+*.textClipping
+
+# Raw datasets & license-restricted Caltech Neural-Fly / CMU ALFA files
+data/raw/
+data/**/*.csv
+data/**/*.mat
+data/**/*.bag
+results/cache/
+.cache/
+
+# Raw & redundant intermediate evaluation dumps (promoted assets live in assets/clips & assets/keyframes)
+exports/sim_clips/
+results/eval/sim_keyframes/
+results/eval/phase1_sim_checkpoint.json
+
+# Media exports
+exports/*.mp4
+exports/*.wav
+exports/*.tgz
+exports/tts_*
+exports/audio_*
+exports/render_tmp*
+exports/*preview*
+
+# Python / OS caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+._*
+Thumbs.db

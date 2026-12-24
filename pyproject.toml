@@ -1,0 +1,18 @@
+[project]
+name = "aeropfn"
+version = "0.1.0"
+description = "AeroPFN — Real-Time Adaptive UAV Control via Stacked TabPFN-3.5-Fast + TabPFN-4 Failure Triage (Advent of TabPFN-4 Door 17)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "scipy>=1.14.0",
+    "scikit-learn>=1.6.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aeropfn*"]

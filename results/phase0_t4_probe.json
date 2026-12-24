@@ -1,0 +1,339 @@
+{
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "torch_version": "2.14.1+cu130",
+    "mujoco_version": "4.2.0",
+    "tabpfn_version": "10.5.0",
+    "omp_num_threads": "4"
+  },
+  "mujoco_drones": {
+    "apis": {
+      "WindConfig_annotations": {
+        "model": "<enum 'WindModel'>",
+        "constant_wind": "typing.Optional[numpy.ndarray]",
+        "gust_intensity": "<class 'float'>",
+        "gust_probability": "<class 'float'>",
+        "gust_duration_steps": "<class 'int'>",
+        "turbulence_intensity": "<class 'float'>",
+        "altitude": "<class 'float'>",
+        "airspeed": "<class 'float'>",
+        "sinusoidal_amplitude": "<class 'float'>",
+        "sinusoidal_period": "<class 'float'>",
+        "drag_coefficient": "<class 'float'>"
+      },
+      "WindModel_values": [
+        "none",
+        "constant",
+        "gust",
+        "dryden",
+        "sinusoidal",
+        "combined"
+      ],
+      "BaseAviary_init": "(self, drone_model: multi_drone_mujoco.utils.enums.DroneModel = <DroneModel.CF2X: 'cf2x'>, num_drones: int = 1, neighbourhood_radius: float = inf, initial_xyzs: Optional[numpy.ndarray] = None, initial_rpys: Optional[numpy.ndarray] = None, physics: multi_drone_mujoco.utils.enums.Physics = <Physics.MJC: 'mjc'>, sim_freq: int = 240, ctrl_freq: int = 240, gui: bool = False, record: bool = False, obstacles: bool = False, vision_attributes: bool = False, obs_type: multi_drone_mujoco.utils.enums.ObservationType = <ObservationType.KIN: 'kin'>, act_type: multi_drone_mujoco.utils.enums.ActionType = <ActionType.RPM: 'rpm'>, output_folder: str = 'results', render_mode: Optional[str] = None)",
+      "HoverAviary_init": "(self, drone_model: multi_drone_mujoco.utils.enums.DroneModel = <DroneModel.CF2X: 'cf2x'>, physics: multi_drone_mujoco.utils.enums.Physics = <Physics.MJC: 'mjc'>, sim_freq: int = 240, ctrl_freq: int = 48, gui: bool = False, record: bool = False, obstacles: bool = False, target_height: float = 1.0, initial_xyzs=None, render_mode=None)",
+      "FlyThroughAviary_init": "(self, drone_model: multi_drone_mujoco.utils.enums.DroneModel = <DroneModel.CF2X: 'cf2x'>, num_drones: int = 1, physics: multi_drone_mujoco.utils.enums.Physics = <Physics.MJC: 'mjc'>, sim_freq: int = 240, ctrl_freq: int = 48, gui: bool = False, record: bool = False, waypoints=None, waypoint_radius: float = 0.1, initial_xyzs=None, render_mode=None)",
+      "DSLPIDControl_init": "(self, env=None)",
+      "DSLPIDControl_computeControl": "(self, control_timestep: float, cur_pos: numpy.ndarray, cur_quat: numpy.ndarray, cur_vel: numpy.ndarray, cur_ang_vel: numpy.ndarray, target_pos: numpy.ndarray, target_rpy: numpy.ndarray = array([0., 0., 0.]), target_vel: numpy.ndarray = array([0., 0., 0.]), target_acc: numpy.ndarray = array([0., 0., 0.]))"
+    },
+    "physics_assertions": {
+      "cf2x_mass_kg": 0.027,
+      "cf2x_kf": 3.16e-10,
+      "cf2x_km": 7.94e-12,
+      "cf2x_arm_l": 0.0397,
+      "cf2x_hover_rpm": 14475.809152959684,
+      "hover_thrust_balance_abs_err": 5.551115123125783e-17,
+      "hover_balance_passed": true,
+      "payload_mass_plus40_qpos_max_diff": 0.0,
+      "payload_setconst_passed": true
+    },
+    "egl_smoke_render": {
+      "track_shape": [
+        480,
+        640,
+        3
+      ],
+      "track_std": 25.627,
+      "fpv_render_shape": [
+        480,
+        640,
+        3
+      ],
+      "fpv_render_std": 26.015,
+      "obs_rgb_shape": [
+        1,
+        48,
+        64,
+        3
+      ],
+      "obs_rgb_std": 24.955
+    },
+    "cf2x_mixer_source": "    def _thrustTorquesToRPM(self, thrust, torques):\n        \"\"\"Convert desired thrust and torques to motor RPMs (X-configuration).\n\n        Uses allocation matrix with proper clamping to avoid motor saturation.\n        \"\"\"\n        # Allocation matrix for X-config:\n        # [T]     [1      1       1       1    ] [kf*rpm1^2]\n        # [tx]  = [L/s2   L/s2   -L/s2  -L/s2 ] [kf*rpm2^2]\n        # [ty]    [-L/s2  L/s2    L/s2  -L/s2  ] [kf*rpm3^2]\n        # [tz]    [-km/kf km/kf  -km/kf  km/kf ] [kf*rpm4^2]\n        s2 = np.sqrt(2)\n        km_kf = self.KM / self.KF\n\n        A = np.array([\n            [1, 1, 1, 1],\n            [self.L / s2, self.L / s2, -self.L / s2, -self.L / s2],\n            [-self.L / s2, self.L / s2, self.L / s2, -self.L / s2],\n            [-km_kf, km_kf, -km_kf, km_kf],\n        ])\n\n        # Scale torques so they don't exceed what's achievable\n        # Max achievable torque is limited by motor RPM range\n        max_torque_xy = self.L / s2 * self.KF * self.MAX_RPM ** 2 * 0.3  # Use 30% margin\n        max_torque_z = km_kf * self.KF * self.MAX_RPM ** 2 * 0.3\n        torques = np.array([\n            np.clip(torques[0], -max_torque_xy, max_torque_xy),\n            np.clip(torques[1], -max_torque_xy, max_torque_xy),\n            np.clip(torques[2], -max_torque_z, max_torque_z),\n        ])\n\n        b = np.array([thrust, torques[0], torques[1], torques[2]])\n        # b is [total_thrust, tau_x, tau_y, tau_z]\n        # Each element of solution = kf * rpm_i^2\n\n        try:\n            motor_forces = np.linalg.solve(A, b)\n        except np.linalg.LinAlgError:\n            motor_forces = np.linalg.lstsq(A, b, rcond=None)[0]\n\n        # Clamp to valid range\n        motor_forces = np.clip(motor_forces, 0, self.KF * self.MAX_RPM ** 2)\n        rpm = np.sqrt(motor_forces / self.KF)\n        return np.clip(rpm, 0, self.MAX_RPM)\n",
+    "base_aviary_physics_source": "    def _physics(self, rpm, nth_drone):\n        \"\"\"Apply forces/torques from RPMs using MuJoCo's external force API.\n\n        Parameters\n        ----------\n        rpm : ndarray (4,)\n            RPMs of the 4 motors.\n        nth_drone : int\n            Drone index.\n        \"\"\"\n        forces = np.array(rpm ** 2) * self.KF\n        torques = np.array(rpm ** 2) * self.KM\n        if self.DRONE_MODEL == DroneModel.RACE:\n            torques = -torques\n\n        # Net z-torque from motor reaction torques\n        z_torque = -torques[0] + torques[1] - torques[2] + torques[3]\n\n        # Total thrust (all motors push up in body frame)\n        total_thrust = np.sum(forces)\n\n        # Torques from thrust differences\n        if self.DRONE_MODEL == DroneModel.CF2X or self.DRONE_MODEL == DroneModel.RACE:\n            x_torque = (forces[0] + forces[1] - forces[2] - forces[3]) * (self.L / np.sqrt(2))\n            y_torque = (-forces[0] + forces[1] + forces[2] - forces[3]) * (self.L / np.sqrt(2))\n        else:  # CF2P\n            x_torque = (forces[1] - forces[3]) * self.L\n            y_torque = (-forces[0] + forces[2]) * self.L\n\n        # Apply force and torque to drone body via xfrc_applied\n        body_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, f\"drone{nth_drone}\")\n\n        # Get rotation matrix for body frame\n        rot_mat = np.array(self.data.xmat[body_id]).reshape(3, 3)\n\n        # Thrust in world frame (body z-axis * total_thrust)\n        thrust_world = rot_mat @ np.array([0, 0, total_thrust])\n\n        # Torques in world frame\n        torque_body = np.array([x_torque, y_torque, z_torque])\n        torque_world = rot_mat @ torque_body\n\n        # Apply via xfrc_applied [fx, fy, fz, tx, ty, tz]\n        self.data.xfrc_applied[body_id, :3] = thrust_world\n        self.data.xfrc_applied[body_id, 3:] = torque_world\n"
+  },
+  "gated_hf_token_required": false,
+  "gated_hf_error": null,
+  "tabpfn_roofline": {
+    "stacked_compile_false": [
+      {
+        "n_rows": 180,
+        "enable_torch_compile": false,
+        "fit_ms": 6003.35,
+        "step_median_ms": 31.011,
+        "step_p95_ms": 34.705,
+        "step_min_ms": 30.052,
+        "peak_vram_mb": 351.97,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 360,
+        "enable_torch_compile": false,
+        "fit_ms": 348.16,
+        "step_median_ms": 31.896,
+        "step_p95_ms": 40.701,
+        "step_min_ms": 30.471,
+        "peak_vram_mb": 368.79,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 1000,
+        "enable_torch_compile": false,
+        "fit_ms": 408.8,
+        "step_median_ms": 41.534,
+        "step_p95_ms": 55.011,
+        "step_min_ms": 38.396,
+        "peak_vram_mb": 433.74,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 6000,
+        "enable_torch_compile": false,
+        "fit_ms": 881.84,
+        "step_median_ms": 45.238,
+        "step_p95_ms": 51.923,
+        "step_min_ms": 37.656,
+        "peak_vram_mb": 926.32,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 12000,
+        "enable_torch_compile": false,
+        "fit_ms": 1161.47,
+        "step_median_ms": 32.99,
+        "step_p95_ms": 37.349,
+        "step_min_ms": 32.251,
+        "peak_vram_mb": 1520.24,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      }
+    ],
+    "stacked_compile_true": [
+      {
+        "n_rows": 180,
+        "enable_torch_compile": true,
+        "fit_ms": 54787.43,
+        "step_median_ms": 29.221,
+        "step_p95_ms": 30.313,
+        "step_min_ms": 27.237,
+        "peak_vram_mb": 348.52,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 360,
+        "enable_torch_compile": true,
+        "fit_ms": 351.33,
+        "step_median_ms": 28.966,
+        "step_p95_ms": 30.344,
+        "step_min_ms": 27.366,
+        "peak_vram_mb": 353.91,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 1000,
+        "enable_torch_compile": true,
+        "fit_ms": 381.33,
+        "step_median_ms": 29.129,
+        "step_p95_ms": 30.251,
+        "step_min_ms": 27.345,
+        "peak_vram_mb": 388.24,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 6000,
+        "enable_torch_compile": true,
+        "fit_ms": 653.15,
+        "step_median_ms": 29.771,
+        "step_p95_ms": 36.834,
+        "step_min_ms": 27.751,
+        "peak_vram_mb": 659.78,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      },
+      {
+        "n_rows": 12000,
+        "enable_torch_compile": true,
+        "fit_ms": 22447.81,
+        "step_median_ms": 30.766,
+        "step_p95_ms": 38.162,
+        "step_min_ms": 29.992,
+        "peak_vram_mb": 1143.37,
+        "output_type_main_shapes": {
+          "mean": [
+            6
+          ],
+          "median": [
+            6
+          ],
+          "quantiles": [
+            3,
+            6
+          ]
+        }
+      }
+    ],
+    "refit_latency": [
+      {
+        "n_rows": 180,
+        "k_timesteps": 30,
+        "fit_mode": "fit_with_cache",
+        "refit_median_ms": 343.77,
+        "step_median_ms": 33.28
+      },
+      {
+        "n_rows": 180,
+        "k_timesteps": 30,
+        "fit_mode": "fit_preprocessors",
+        "refit_median_ms": 311.93,
+        "step_median_ms": 50.07
+      },
+      {
+        "n_rows": 300,
+        "k_timesteps": 50,
+        "fit_mode": "fit_with_cache",
+        "refit_median_ms": 441.68,
+        "step_median_ms": 40.87
+      },
+      {
+        "n_rows": 300,
+        "k_timesteps": 50,
+        "fit_mode": "fit_preprocessors",
+        "refit_median_ms": 310.21,
+        "step_median_ms": 51.28
+      }
+    ],
+    "native_multitarget": [
+      {
+        "n_timesteps": 180,
+        "stacked_equiv_rows": 1080,
+        "fit_ms": 562.03,
+        "step_median_ms": 183.526,
+        "step_p95_ms": 248.894,
+        "peak_vram_mb": 371.16
+      },
+      {
+        "n_timesteps": 1000,
+        "stacked_equiv_rows": 6000,
+        "fit_ms": 747.68,
+        "step_median_ms": 189.914,
+        "step_p95_ms": 204.573,
+        "peak_vram_mb": 452.0
+      }
+    ]
+  }
+}
