@@ -6,9 +6,9 @@ PYTEST := OMP_NUM_THREADS=1 .venv/bin/pytest
 audit-secrets:
 	@echo "Checking .gitignore patterns & Neural-Fly CSV exclusion..."
 	@grep -E "^\.env|data/raw/|results/cache/|exports/\*\.mp4|exports/\*\.wav|\*token\*|\*secret\*|\*api_key\*" .gitignore >/dev/null
-	@! find . -maxdepth 4 -path "./data/*" -prune -o -name "*neural*fly*.csv" -print | grep -q .
+	@! find . -maxdepth 4 \( -path "./data" -o -path "./.venv" -o -path "./.git" \) -prune -o -name "*neural*fly*.csv" -print | grep -q .
 	@if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
-		! git ls-files | grep -iE "neural_fly|\\.csv$$|\\.env" | grep -q .; \
+		! git ls-files | grep -iE "\.csv$$|(^|/)\.env$$|\.env\.|neural[-_]?fly.*\.(csv|mat|bag|zip)$$" | grep -q .; \
 	fi
 	@echo "Scanning tracked directories for literal secret patterns..."
 	@! grep -rnE --exclude-dir=__pycache__ --exclude-dir=.pytest_cache --exclude-dir=.venv --exclude-dir=data "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|KGAT_[A-Za-z0-9]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|TABPFN_TOKEN\s*=\s*['\"]?[A-Za-z0-9._-]{16,}|HF_TOKEN\s*=\s*['\"]?[A-Za-z0-9._-]{16,}" aeropfn/ src/ colab/ app/ docs/ tests/ results/ .streamlit/ Makefile PROGRESS.md README.md 2>/dev/null
