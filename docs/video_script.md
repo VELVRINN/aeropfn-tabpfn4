@@ -1,6 +1,7 @@
 # Door 17 Walkthrough Video Script — AeroPFN (`Qwen3-TTS Ryan` Documentary Cut)
 
 - **Target Pacing:** Natural Documentary (`1.035x` Ryan, ~119 WPM) | **Spoken Words:** 379 | **Cadence Pauses + 1.35s Resolution Tail:** 7.21s | **Mastered Runtime:** ~198-200s (~3:19)
+- **Live Video:** https://youtu.be/Os0ltFS-pHw | **Repository:** https://github.com/VELVRINN/aeropfn-tabpfn4
 - **Voice Direction (`instruct`):** `Calm, warm, confident male tech explainer speaking at a steady unhurried pace with natural pauses, clear articulation, and friendly energy.`
 - **Editorial Style:** Full-bleed `1820×682` MuJoCo flight clips with `0.6 s` rotor-fault pulse + split callouts, supersampled zero-jitter progressive figure spotlights, framed engineering browser demos, minimalist `3 px` bottom progress hairline + fade-in/out lower-thirds, evolving warm `Cmaj9→Am9→Fmaj9→G6sus4` underscore, and subtle transition/telemetry foley.
 

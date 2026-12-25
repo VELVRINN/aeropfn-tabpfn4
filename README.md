@@ -1,8 +1,11 @@
 # AeroPFN: Give Tabby Limbs — Real-Time Adaptive Flight & Sim-to-Real UAV Control
 
-> **Advent of TabPFN-4 · Door 17 ("Give Tabby Limbs")** · *Built with PriorLabs-TabPFN*
+> **Advent of TabPFN-4 · Door 17 ("Give Tabby Limbs")** · *Built with PriorLabs-TabPFN* · Author: **Nishant bhati**
 
-> **Walkthrough Video (Placeholder):** *~3-minute 1080p walkthrough (`exports/aeropfn_door17_walkthrough.mp4`) and YouTube link will be attached here in Phase 3.*
+[![Watch the 3:19 AeroPFN Walkthrough Video on YouTube](assets/thumbnail_door17.png)](https://youtu.be/Os0ltFS-pHw)
+
+- **Walkthrough Video (3:19, 1080p):** https://youtu.be/Os0ltFS-pHw
+- **Public Repository:** https://github.com/VELVRINN/aeropfn-tabpfn4
 
 ![Mid-flight Rotor M0 (-30%) Recovery: Nominal DSL PID (Left, Crashed) vs. AeroPFN-Online + B_inv Safety (Right, 100% Survival)](assets/clips/hero_rotor_fault.gif)
 
@@ -135,6 +138,9 @@ Strict flight-day split (`Jul–Sep 2018 -> Oct 5 & Oct 18, 2018`, `threshold = 
 ### 7. Quickstart & One-Command Reproduction (Zero API Keys / Zero GPU Required)
 
 ```bash
+git clone https://github.com/VELVRINN/aeropfn-tabpfn4.git
+cd aeropfn-tabpfn4
+
 # 1. Verify all cached simulation, real-UAV, safety, figure, and Streamlit AppTest checks (0 API tokens)
 OMP_NUM_THREADS=1 make verify
 

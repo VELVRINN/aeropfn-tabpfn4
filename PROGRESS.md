@@ -9,7 +9,7 @@ Build **AeroPFN**: real-time zero-shot adaptive UAV control in `MuJoCo-drones-gy
 - **Neural-Fly License Hygiene:** Caltech `aerorobotics/neural-fly` is personal/educational use only — NEVER commit or redistribute any Neural-Fly CSVs or fitted caches; keep raw files strictly under gitignored `data/raw/` fetched via `src/fetch_real_uav_data.py`.
 - **Secrets:** Never print, echo, log, or commit `TABPFN_TOKEN`, `HF_TOKEN`, or `.env`.
 - **Isolation:** Keep `~/Desktop/advent_door08_thinking/`, `~/Desktop/advent_door10_tinsel/`, `~/Desktop/advent_door15_tabpfn_rel_pp/`, and `~/Desktop/prior labs/` untouched.
-- **Stop Rule:** Phase 3 complete & staged cleanly on local `main`; STOP before adding GitHub remote or running `git push`.
+- **Stop Rule:** Phase 3B complete — Door 17 published to `https://github.com/VELVRINN/aeropfn-tabpfn4` with live YouTube video `https://youtu.be/Os0ltFS-pHw`.
 
 ## Done
 - Initialized workspace scaffold, `.gitignore`, `pyproject.toml`, `Makefile`, Python 3.12 `.venv`, `.env` (`TABPFN_TOKEN`), and `colab/phase0_driver.py` + `colab/phase0_t4_probe.py`.
@@ -45,9 +45,10 @@ Build **AeroPFN**: real-time zero-shot adaptive UAV control in `MuJoCo-drones-gy
   - Audited prior render (`audit_before_cs.png`, 39 frames + per-second RMS tail): identified permanent 7-pill top banner + subtitle collisions over ALFA/Roofline/Ledger charts, motionless `12–20 s` static figures, letterboxed `1760×660` sim clips with no fault-onset callout, Tab 2 scroll clipping, flat single-chord bed, `1.06×` slightly rushed pace, and abrupt tail drop (`-61.89 dB`).
   - Upgraded `src/video_script.py`, `docs/video_script.md`, and `src/render_walkthrough_video.py`: full-bleed `1820×682` cinema sim framing + `0.6 s` Motor-0 fault pulse + snowstorm→flythrough cutaway + outro live drone PiP (`400×150`); `2×` supersampled (`3840×2160`→Lanczos `1920×1080`) Ken Burns drift + progressive panel spotlights across `fig1/2/3/4/6`; re-captured `tab2_lab_clean.mp4` inside `1740×820` rounded engineering browser bezel; replaced bulky top bar with sleek `3 px` animated bottom progress hairline + chapter ticks, fade-in/out lower-thirds, and safe bottom captions; tuned `Ryan` to `1.035×` (`15 ms` cosine micro-fades), evolving `420 Hz` low-pass `Cmaj9→Am9→Fmaj9→G6sus4` underscore with RMS ducking + beat whooshes + Motor-0 telemetry chime, and smooth `1.35 s` musical outro resolution (`tail_rms`: `-15.88 → -19.49 → -45.65 dB`).
   - Verified upgraded `exports/aeropfn_door17.mp4` (`1920×1080` `30 fps` H.264 High `crf 17` + AAC `48 kHz` stereo `192k`, `199.03 s` [`3:19`], `68.21 MB`, **`av_sync_delta_s = 0.0000 s`**, **`-14.1 LUFS`**, **`LRA 3.1 LU`**, **`Peak -1.0 dBFS`**, fixed Beat 3 timestamp `1:01`) via full 41-frame contact sheet (`audit_after_cs.png`) + 6 full-res `1920×1080` QA frames (`qa1..qa6.png`) with zero visual overlaps or defects.
+- Completed **Door 17 Public Release:** Embedded clickable `assets/thumbnail_door17.png` badge linking to `https://youtu.be/Os0ltFS-pHw` and updated clone/repo links to `https://github.com/VELVRINN/aeropfn-tabpfn4` across `README.md` and `docs/video_script.md`, verified `OMP_NUM_THREADS=1 make verify` & `make audit-secrets`, pushed `main` to `origin`, and confirmed HTTP 200 across live GitHub repo, `README.md`, `thumbnail_door17.png`, and `hero_rotor_fault.gif`.
 
 ## In progress
-- Phase 3B documentary video upgrade complete and committed cleanly on local `main` — awaiting user review, YouTube URL, and push approval.
+- Door 17 (`AeroPFN`) submission complete and live (`https://github.com/VELVRINN/aeropfn-tabpfn4`, `https://youtu.be/Os0ltFS-pHw`).
 
 ## Decisions
 - **Control Frequency (`24 Hz`):** At `48 Hz` (`20.83 ms` budget), T4 `TabPFN-3.5-Fast` (`29–38 ms`) would overrun every control tick; `ctrl_freq = 24 Hz` (`41.67 ms` budget, `sim_freq = 240 Hz`, 10 physics substeps/tick) accommodates every stacked `compile=True` p95 inference inside real time, while `310–442 ms` online KV-cache refits must remain asynchronous/event-triggered.
@@ -60,4 +61,4 @@ Build **AeroPFN**: real-time zero-shot adaptive UAV control in `MuJoCo-drones-gy
 - None.
 
 ## Next step
-- Wait for user review, YouTube URL for `README.md`, and approval before adding GitHub `origin` and running `git push`.
+- Submit `https://github.com/VELVRINN/aeropfn-tabpfn4` and `https://youtu.be/Os0ltFS-pHw` to Advent of TabPFN-4 Door 17.
